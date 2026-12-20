@@ -7,7 +7,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Run browser logic tests
@@ -16,7 +16,7 @@ jobs:
         shell: powershell
         run: |
           $null = [scriptblock]::Create((Get-Content -LiteralPath Studio.ps1 -Raw))
-      - name: Compile and link Windows APIs with Windhawk host stubs
+      - name: Prepare Windhawk host stubs
         shell: pwsh
         run: |
           @'
@@ -27,4 +27,9 @@ jobs:
           void Wh_Log(PCWSTR, ...){}
           #include "vivaldi-studio.wh.cpp"
           '@ | Set-Content -LiteralPath check.cpp -Encoding utf8
-          clang++ -std=c++20 -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -shared check.cpp -o check.dll -ldwmapi -lshell32 -luser32
+      - name: Link with the matching Visual Studio toolchain
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat"
+          cl /nologo /std:c++20 /EHsc /utf-8 /DWINVER=0x0A00 /D_WIN32_WINNT=0x0A00 /LD check.cpp dwmapi.lib shell32.lib user32.lib /link /OUT:check.dll
