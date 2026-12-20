@@ -111,6 +111,7 @@ function el(tag,cls,label,doc=document){
   return e
 }
 function showSettings(detach=false){
+  if(panel?.tagName==='DIALOG'&&!panel.open){panel.remove();panel=null}
   if(panel?.isConnected&&!panel.ownerDocument.defaultView?.closed){panel.ownerDocument.defaultView.focus();return}
   let win
   if(detach)try{win=window.open('about:blank','_blank','popup,width=490,height=720')}catch{}
