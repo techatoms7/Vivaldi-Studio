@@ -1,10 +1,18 @@
-# Vivaldi Studio · Windhawk Edition 0.2
+# Vivaldi Studio · Windhawk Edition 0.2.1
 
 [Download the Windows preview](https://github.com/techatoms7/Vivaldi-Studio/archive/refs/heads/windhawk-edition.zip) · [Windhawk source](vivaldi-studio.wh.cpp) · [Browser companion](vivaldi-studio.js)
 
-Two independently removable components. Windhawk requests a Windows material for eligible Vivaldi windows. The companion styles the browser UI and adds a settings popup, with an in-window dialog fallback. It uses the original preview's preferences. No listening port, scheduled task or remote script.
+Two independently removable components. Windhawk requests a Windows material for eligible Vivaldi windows. The companion styles the browser UI and adds an in-window settings dialog with an optional separate window. It uses the original preview's preferences. No listening port, scheduled task or remote script.
 
 **Start with Classic, a vertical sidebar and a standalone Vivaldi installation.** This preview has not been verified inside a live Vivaldi or Windhawk session. Profiles sharing one installation share the modified UI files. The native mod can apply to all Vivaldi installations targeted by Windhawk.
+
+## If Studio does not open
+
+Windhawk controls Windows backdrops only. Install the companion below, even if you already compiled the mod. To update from 0.2.0, extract a fresh copy, exit Vivaldi completely and run `.\Studio.ps1 -Launch`. The Windhawk component is unchanged.
+
+Click **Studio** on the address toolbar or look at the bottom right if the toolbar is absent. The settings dialog no longer requires an external popup. You can still choose **Open in separate window**. If focus is inside a webpage, click the address field before using **Ctrl + Alt + Shift + V**.
+
+If the button is missing, run `.\Studio.ps1 -Check` from the new download while Vivaldi is running. The check reads the installation path, version, script hash and tag count without modifying files. Expected output is **True**, **True**, **1**. For multiple installations pass the actual -Application path. Matching files alone cannot verify script execution.
 
 ## 1 · Install the browser companion
 
