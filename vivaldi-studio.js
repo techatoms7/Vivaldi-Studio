@@ -1,4 +1,4 @@
-// Vivaldi Studio preview 0.1.0 | No network requests or remote dependencies
+// Vivaldi Studio Windhawk Edition 0.2.0 | No network requests or remote dependencies
 (()=>{
 "use strict"
 if(window!==window.top||window.__vivaldiStudio)return
@@ -30,6 +30,18 @@ function stacks(tabs){
   }
   return [...groups.values()].filter(g=>g.tabs.length>1)
 }
+function preference(c){
+  const material=c.enabled?['Original','Acrylic','Mica','Mica Alt'].indexOf(c.material):0
+  return 'VS1:'+Math.max(0,material)+':'+Number(!!c.customFrame)
+}
+async function sendPreference(handle,c){
+  const file=await handle.getFile()
+  if(file.name!=='backdrop.txt'||file.size!==7||!/^VS1:[0-3]:[01]$/.test(await file.text()))
+    throw Error('Choose the backdrop.txt created by Studio.ps1.')
+  const stream=await handle.createWritable()
+  try{await stream.write(preference(c));await stream.close()}
+  catch(e){try{await stream.abort()}catch{}throw e}
+}
 const schema={
   "Layout":[
     ["enabled","Enable Studio",true],
@@ -37,6 +49,11 @@ const schema={
     ["controls","Compact window buttons",false],
     ["round","Page corners",12,0,26],
     ["inset","Page inset",6,0,18]
+  ],
+  "Windhawk · Windows 11":[
+    ["material","Windows backdrop","Acrylic",["Original","Acrylic","Mica","Mica Alt"]],
+    ["customFrame","Try custom frame (experimental)",false],
+    ["clearFrame","Clear theme backing (experimental)",false]
   ],
   "Glass & motion":[
     ["glass","Theme glass",true],
@@ -76,12 +93,12 @@ function normalize(raw){
 }
 function start(){
 if(!document.querySelector("#browser #tabs-tabbar-container"))return false
-const style=document.createElement("style");style.textContent="#browser.vs-on #webview-container {\n  margin:var(--vs-inset)!important;border-radius:var(--vs-round)!important;overflow:hidden;\n}\n#browser.vs-glass :is(#tabs-tabbar-container:is(.left,.right),.UrlBar,.toolbar-mainbar) {\n  background:color-mix(in srgb,var(--colorBg,#242434) var(--vs-opacity), transparent)!important;\n  backdrop-filter:blur(var(--vs-blur)) saturate(125%);\n  box-shadow:none!important;\n}\n#browser.vs-glass #tabs-tabbar-container:is(.left,.right) #tabs-container {background:transparent!important}\n#browser.vs-on #tabs-tabbar-container:is(.left,.right) .tab {\n  border-radius:var(--vs-radius)!important;\n  transition:background-color var(--vs-speed),box-shadow var(--vs-speed)\n}\n#browser.vs-on .UrlBar-AddressField {border-radius:var(--vs-radius)!important}\n#browser.vs-buttons #header .window-buttongroup {align-items:center;gap:3px;padding-right:8px}\n#browser.vs-buttons #header .window-buttongroup button {width:20px!important;height:20px!important;min-width:20px!important;border-radius:5px}\n#browser.vs-buttons #header .window-buttongroup button svg {width:12px!important;height:12px!important}\n#browser .vs-grid {\n  display:grid!important;grid-template-columns:repeat(var(--vs-count),minmax(0,1fr))!important;\n  grid-auto-rows:var(--vs-height);gap:var(--vs-gap)!important;padding:4px!important;\n  flex:none!important;overflow-y:auto!important;overflow-x:hidden!important;\n  height:auto!important;max-height:min(var(--vs-limit),45vh)!important;\n}\n#browser .vs-grid > * {\n  position:relative!important;transform:none!important;translate:none!important;inset:auto!important;\n  min-width:0!important;width:100%!important;height:var(--vs-height)!important;margin:0!important;\n}\n#browser .vs-grid .tab {width:100%!important;inset:0!important;height:100%!important;margin:0!important}\n#browser .vs-grid .tab-header {padding:0!important;justify-content:center!important;flex:1!important}\n#browser .vs-grid .tab-header :is(.title,.close) {display:none!important}\n#browser .vs-grid .favicon,#browser .vs-grid .favicon img {\n  width:var(--vs-icon)!important;height:var(--vs-icon)!important;min-width:var(--vs-icon)!important;\n  margin:0!important;padding:0!important;flex:none!important;object-fit:contain;\n}\n#browser .vs-grid > *:hover,.vs-folders .vs-tile:hover {scale:var(--vs-scale);z-index:1}\n#browser .vs-grid > *,.vs-folders button {transition:scale var(--vs-speed),background-color var(--vs-speed)}\n.vs-folders {\n  padding:4px;display:grid;gap:var(--vs-gap);flex:0 0 auto;max-height:32vh;overflow:auto;\n  grid-template-columns:repeat(var(--vs-cols),minmax(0,1fr));width:100%;align-content:start\n}\n.vs-folders:empty {display:none}\n.vs-folders button {\n  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;\n  font:inherit;color:inherit;border:none;padding:4px;min-width:0;overflow:hidden;\n  background:color-mix(in srgb,currentColor 8%,transparent);\n  border-radius:var(--vs-radius);height:var(--vs-height)\n}\n.vs-folders span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.vs-folders .vs-tile:before {content:\"\";flex:none;width:16px;height:13px;background:var(--vs-color,currentColor);clip-path:polygon(0 0,40% 0,55% 20%,100% 20%,100% 100%,0 100%);border-radius:3px}\n.vs-folders .vs-tile:after {content:\"›\";font-size:16px}\n.vs-folders .vs-tile[aria-expanded=true]:after {rotate:90deg}\n.vs-folders section,.vs-folders button[aria-expanded=true],.vs-folders button:hover {\n  background:color-mix(in srgb,var(--vs-color,currentColor) 18%,transparent)\n}\n.vs-folders section {grid-column:1/-1;padding:4px;border-radius:var(--vs-radius);animation:vs-open var(--vs-speed) ease-out}\n.vs-folders section button {height:32px;justify-content:start;width:100%;padding-inline:10px;background:transparent}\n.vs-folders section button[aria-current=true] {background:var(--colorHighlightBg);color:var(--colorHighlightFg)}\n@keyframes vs-open {from{opacity:.2;transform:translateY(-4px)}}\n#browser.vs-zen .vs-bar {position:fixed!important;top:var(--vs-y)!important;left:var(--vs-x)!important;width:var(--vs-width)!important;z-index:15;min-width:0!important}\n#browser.vs-zen .vs-bar .UrlBar-AddressField {min-width:60px!important;flex:1}\n#browser.vs-zen .vs-bar :is(.extensions-wrapper,.UrlBar-SearchField) {display:none!important}\n.vs-space {flex:none;pointer-events:none}\n#browser.vs-compact #tabs-tabbar-container:is(.left,.right):not(:hover):not(:focus-within) {\n  width:54px!important;min-width:54px!important;overflow:hidden!important\n}\n#browser.vs-compact #tabs-tabbar-container:not(:hover):not(:focus-within) :is(.title,.vs-folders) {display:none!important}\n@media(prefers-reduced-motion:reduce){#browser.vs-on{--vs-speed:0ms!important;--vs-scale:1!important}}";document.head.append(style)
+const style=document.createElement("style");style.textContent="#browser.vs-on #webview-container {\n  margin:var(--vs-inset)!important;border-radius:var(--vs-round)!important;overflow:hidden;\n}\n#browser.vs-glass :is(#tabs-tabbar-container:is(.left,.right),.UrlBar,.toolbar-mainbar) {\n  background:color-mix(in srgb,var(--colorBg,#242434) var(--vs-opacity), transparent)!important;\n  backdrop-filter:blur(var(--vs-blur)) saturate(125%);\n  box-shadow:none!important;\n}\n#browser.vs-glass #tabs-tabbar-container:is(.left,.right) #tabs-container {background:transparent!important}\n#browser.vs-on #tabs-tabbar-container:is(.left,.right) .tab {\n  border-radius:var(--vs-radius)!important;\n  transition:background-color var(--vs-speed),box-shadow var(--vs-speed)\n}\n#browser.vs-on .UrlBar-AddressField {border-radius:var(--vs-radius)!important}\n#browser.vs-buttons #header .window-buttongroup {align-items:center;gap:3px;padding-right:8px}\n#browser.vs-buttons #header .window-buttongroup button {width:20px!important;height:20px!important;min-width:20px!important;border-radius:5px}\n#browser.vs-buttons #header .window-buttongroup button svg {width:12px!important;height:12px!important}\n#browser .vs-grid {\n  display:grid!important;grid-template-columns:repeat(var(--vs-count),minmax(0,1fr))!important;\n  grid-auto-rows:var(--vs-height);gap:var(--vs-gap)!important;padding:4px!important;\n  flex:none!important;overflow-y:auto!important;overflow-x:hidden!important;\n  height:auto!important;max-height:min(var(--vs-limit),45vh)!important;\n}\n#browser .vs-grid > * {\n  position:relative!important;transform:none!important;translate:none!important;inset:auto!important;\n  min-width:0!important;width:100%!important;height:var(--vs-height)!important;margin:0!important;\n}\n#browser .vs-grid .tab {width:100%!important;inset:0!important;height:100%!important;margin:0!important}\n#browser .vs-grid .tab-header {padding:0!important;justify-content:center!important;flex:1!important}\n#browser .vs-grid .tab-header :is(.title,.close) {display:none!important}\n#browser .vs-grid .favicon,#browser .vs-grid .favicon img {\n  width:var(--vs-icon)!important;height:var(--vs-icon)!important;min-width:var(--vs-icon)!important;\n  margin:0!important;padding:0!important;flex:none!important;object-fit:contain;\n}\n#browser .vs-grid > *:hover,.vs-folders .vs-tile:hover {scale:var(--vs-scale);z-index:1}\n#browser .vs-grid > *,.vs-folders button {transition:scale var(--vs-speed),background-color var(--vs-speed)}\n.vs-folders {\n  padding:4px;display:grid;gap:var(--vs-gap);flex:0 0 auto;max-height:32vh;overflow:auto;\n  grid-template-columns:repeat(var(--vs-cols),minmax(0,1fr));width:100%;align-content:start\n}\n.vs-folders:empty {display:none}\n.vs-folders button {\n  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;\n  font:inherit;color:inherit;border:none;padding:4px;min-width:0;overflow:hidden;\n  background:color-mix(in srgb,currentColor 8%,transparent);\n  border-radius:var(--vs-radius);height:var(--vs-height)\n}\n.vs-folders span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.vs-folders .vs-tile:before {content:\"\";flex:none;width:16px;height:13px;background:var(--vs-color,currentColor);clip-path:polygon(0 0,40% 0,55% 20%,100% 20%,100% 100%,0 100%);border-radius:3px}\n.vs-folders .vs-tile:after {content:\"›\";font-size:16px}\n.vs-folders .vs-tile[aria-expanded=true]:after {rotate:90deg}\n.vs-folders section,.vs-folders button[aria-expanded=true],.vs-folders button:hover {\n  background:color-mix(in srgb,var(--vs-color,currentColor) 18%,transparent)\n}\n.vs-folders section {grid-column:1/-1;padding:4px;border-radius:var(--vs-radius);animation:vs-open var(--vs-speed) ease-out}\n.vs-folders section button {height:32px;justify-content:start;width:100%;padding-inline:10px;background:transparent}\n.vs-folders section button[aria-current=true] {background:var(--colorHighlightBg);color:var(--colorHighlightFg)}\n@keyframes vs-open {from{opacity:.2;transform:translateY(-4px)}}\n#browser.vs-zen .vs-bar {position:fixed!important;top:var(--vs-y)!important;left:var(--vs-x)!important;width:var(--vs-width)!important;z-index:15;min-width:0!important}\n#browser.vs-zen .vs-bar .UrlBar-AddressField {min-width:60px!important;flex:1}\n#browser.vs-zen .vs-bar :is(.extensions-wrapper,.UrlBar-SearchField) {display:none!important}\n.vs-space {flex:none;pointer-events:none}\n#browser.vs-compact #tabs-tabbar-container:is(.left,.right):not(:hover):not(:focus-within) {\n  width:54px!important;min-width:54px!important;overflow:hidden!important\n}\n#browser.vs-compact #tabs-tabbar-container:not(:hover):not(:focus-within) :is(.title,.vs-folders) {display:none!important}\n@media(prefers-reduced-motion:reduce){#browser.vs-on{--vs-speed:0ms!important;--vs-scale:1!important}}\n#browser.vs-clear,#browser.vs-clear #main,#browser.vs-clear #header,\n#browser.vs-clear #main > .inner {background:transparent!important}\n#browser.vs-clear #webview-container {background:var(--colorBg,#262633)!important}\n";document.head.append(style)
 const key='vivaldi-studio.v1'
 function read(){
   try{return normalize(JSON.parse(localStorage.getItem(key)))}catch{return {...defaults}}
 }
-let cfg=read(),panel
+let cfg=read(),panel,linkedFile
 function save(next){
   cfg=normalize(next)
   try{localStorage.setItem(key,JSON.stringify(cfg))}catch{console.warn('Studio settings are temporary')}
@@ -127,7 +144,7 @@ function showSettings(){
     `)
     const body=add(root,'main')
     add(body,'h1','Vivaldi Studio')
-    add(body,'p','Changes apply immediately. Ctrl + Alt + Shift + V opens Studio. Use Classic to restore the top toolbar.')
+    add(body,'p','Browser changes apply immediately. Save Windows settings separately. Ctrl + Alt + Shift + V opens Studio. Use Classic to restore the top toolbar.')
     for(const [name,items] of Object.entries(schema)){
       add(body,'h2',name)
       const box=add(body,'section')
@@ -148,6 +165,27 @@ function showSettings(){
           const val=output?input.valueAsNumber:input.type==='checkbox'?input.checked:input.value
           if(output)output.textContent=val
           save({...cfg,[k]:val})
+        }
+      }
+      if(name.startsWith('Windhawk')){
+        const hint=add(box,'p','Choose Documents → Vivaldi Studio → backdrop.txt on first save. This affects all Vivaldi windows. Original restores the native default.')
+        const btn=add(box,'button','Save Windows backdrop')
+        btn.onclick=async()=>{
+          btn.disabled=true
+          const host=doc.defaultView
+          const target=cfg
+          try{
+            if(!linkedFile){
+              if(!host?.showOpenFilePicker)throw Error('File picker unavailable. Use the Windhawk settings fallback in the README.')
+              const [file]=await host.showOpenFilePicker({startIn:'documents',multiple:false,types:[{description:'Studio settings',accept:{'text/plain':['.txt']}}]})
+              linkedFile=file
+            }
+            await sendPreference(linkedFile,target)
+            hint.textContent='Saved '+(target.enabled?target.material:'Original')+'. Windhawk must be enabled and reading Studio preferences.'
+          }catch(e){
+            linkedFile=null
+            hint.textContent=e.name==='AbortError'?'Save canceled.':e.message
+          }finally{btn.disabled=false}
         }
       }
     }
@@ -268,7 +306,7 @@ function layout(){
 }
 function apply(){
   const on=cfg.enabled
-  for(const [name,value] of Object.entries({on,glass:on&&cfg.glass,buttons:on&&cfg.controls,compact:on&&cfg.layout==='Compact'}))
+  for(const [name,value] of Object.entries({on,clear:on&&cfg.clearFrame,glass:on&&cfg.glass,buttons:on&&cfg.controls,compact:on&&cfg.layout==='Compact'}))
     browser.classList.toggle('vs-'+name,!!value)
   for(const k of ['height','radius','gap','inset','round','blur'])browser.style.setProperty('--vs-'+k,cfg[k]+'px')
   browser.style.setProperty('--vs-icon',Math.min(cfg.icon,cfg.height-4,cfg.min-4)+'px')
