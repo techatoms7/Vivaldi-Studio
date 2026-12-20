@@ -12,6 +12,38 @@ jobs:
           persist-credentials: false
       - name: Run browser logic tests
         run: node test.cjs
+      - name: Test the Studio button and shortcut in Chromium without a tab strip
+        shell: pwsh
+        run: |
+          @'
+          <!doctype html><body>
+          <script src="vivaldi-studio.js"></script>
+          <script>
+          window.open=()=>{throw Error('popup blocked')};
+          const browser=document.createElement('div');
+          browser.id='browser';
+          document.body.append(browser);
+          setTimeout(()=>{
+            document.querySelector('.vs-launcher').click();
+            const dialog=document.querySelector('dialog[open]');
+            if(!dialog.querySelector('div').shadowRoot.querySelector('h1').textContent.includes('Vivaldi Studio'))throw Error('no panel');
+            dialog.close();
+            const toolbar=document.createElement('div');
+            toolbar.className='UrlBar';
+            toolbar.innerHTML='<span class="UrlBar-AddressField"></span>';
+            browser.append(toolbar);
+            setTimeout(()=>{
+              if(!toolbar.querySelector('.vs-launcher'))throw Error('button did not move');
+              window.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,altKey:true,shiftKey:true,code:'KeyV'}));
+              if(document.querySelector('dialog[open]'))document.body.dataset.result='passed';
+            },200);
+          },200);
+          </script>
+          '@ | Set-Content -LiteralPath launch-test.html
+          $url = ([uri](Resolve-Path launch-test.html).Path).AbsoluteUri
+          $chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          $result = & $chrome --headless --no-first-run --virtual-time-budget=3000 --dump-dom $url | Out-String
+          if ($result -notmatch 'data-result="passed"') { throw "Launcher failed: $result" }
       - name: Validate PowerShell syntax
         shell: powershell
         run: |
@@ -31,6 +63,7 @@ jobs:
           [IO.File]::WriteAllText($page,$original)
           .\Studio.ps1 -Application $app
           .\Studio.ps1 -Application $app
+          .\Studio.ps1 -Application $app -Check
           if ([regex]::Matches([IO.File]::ReadAllText($page),'vivaldi-studio\.js').Count -ne 1) {throw 'Missing or duplicate tag'}
           $script = Join-Path $dir 'vivaldi-studio.js'
           if (!(Test-Path -LiteralPath $script)) {throw 'Missing companion'}
