@@ -1,0 +1,30 @@
+name: Studio checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run browser logic tests
+        run: node test.cjs
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: |
+          $null = [scriptblock]::Create((Get-Content -LiteralPath Studio.ps1 -Raw))
+      - name: Compile and link Windows APIs with Windhawk host stubs
+        shell: pwsh
+        run: |
+          @'
+          #include <windows.h>
+          int Wh_GetIntSetting(PCWSTR){return 0;}
+          PCWSTR Wh_GetStringSetting(PCWSTR){return L"off";}
+          void Wh_FreeStringSetting(PCWSTR){}
+          void Wh_Log(PCWSTR, ...){}
+          #include "vivaldi-studio.wh.cpp"
+          '@ | Set-Content -LiteralPath check.cpp -Encoding utf8
+          clang++ -std=c++20 -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -shared check.cpp -o check.dll -ldwmapi -lshell32 -luser32
