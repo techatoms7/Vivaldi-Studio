@@ -16,6 +16,26 @@ jobs:
         shell: powershell
         run: |
           $null = [scriptblock]::Create((Get-Content -LiteralPath Studio.ps1 -Raw))
+      - name: Exercise install, repair and removal on a disposable fixture
+        shell: powershell
+        run: |
+          $app = Join-Path $env:RUNNER_TEMP 'Studio test'
+          $null = New-Item -ItemType Directory -Path $app -Force
+          $exe = Join-Path $app 'vivaldi.exe'
+          Copy-Item -LiteralPath "$env:windir\System32\notepad.exe" -Destination $exe
+          $v = [regex]::Match((Get-Item $exe).VersionInfo.ProductVersion,'\d+\.\d+\.\d+\.\d+').Value
+          $dir = Join-Path $app "$v\resources\vivaldi"
+          $null = New-Item -ItemType Directory -Path $dir -Force
+          $page = Join-Path $dir 'window.html'
+          $original = '<body><script src="other.js"></script></body>'
+          [IO.File]::WriteAllText($page,$original)
+          .\Studio.ps1 -Application $app
+          .\Studio.ps1 -Application $app
+          if ([regex]::Matches([IO.File]::ReadAllText($page),'vivaldi-studio\.js').Count -ne 1) {throw 'Missing or duplicate tag'}
+          $script = Join-Path $dir 'vivaldi-studio.js'
+          if (!(Test-Path -LiteralPath $script)) {throw 'Missing companion'}
+          .\Studio.ps1 -Application $app -Uninstall
+          if ([IO.File]::ReadAllText($page) -cne $original -or (Test-Path -LiteralPath $script)) {throw 'Removal failed'}
       - name: Prepare Windhawk host stubs
         shell: pwsh
         run: |
