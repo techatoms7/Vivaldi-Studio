@@ -3,7 +3,7 @@ const fs=require('node:fs')
 const source=fs.readFileSync(__dirname+'/vivaldi-studio.js','utf8')
 new Function(source)
 const logic=source.slice(source.indexOf('function grid('),source.indexOf('function start()'))
-const {grid,stacks,normalize}=new Function(logic+'\nreturn {grid,stacks,normalize}')()
+const {grid,stacks,normalize,preference,sendPreference}=new Function(logic+'\nreturn {grid,stacks,normalize,preference,sendPreference}')()
 let cases=0
 function check(ok,label){if(!ok)throw Error(label)}
 for(let n=1;n<=60;n++){
@@ -30,3 +30,24 @@ check(normalize({layout:'invalid'}).layout==='Classic','bad layout')
 check(normalize({gap:NaN}).gap===6,'bad number')
 check(!normalize({folders:false}).folders,'boolean')
 console.log(cases+' layout checks and 8 stack/settings checks passed')
+
+async function bridge(){
+  let output=''
+  const handle={
+    getFile:async()=>({name:'backdrop.txt',size:7,text:async()=>'VS1:1:0'}),
+    createWritable:async()=>({write:async s=>{output=s},close:async()=>{}})
+  }
+  for(const [i,material] of ['Original','Acrylic','Mica','Mica Alt'].entries()){
+    for(const customFrame of [true,false]){
+      await sendPreference(handle,normalize({material,customFrame}))
+      check(output==='VS1:'+i+':'+Number(customFrame),'bridge')
+    }
+  }
+  check(preference(normalize({enabled:false}))==='VS1:0:0','restore')
+  handle.getFile=async()=>({name:'backdrop.txt',size:7,text:async()=>'private'})
+  let refused=false
+  try{await sendPreference(handle,normalize({}))}catch{refused=true}
+  check(refused,'refuse invalid files')
+  console.log('10 backdrop checks passed')
+}
+bridge().catch(e=>{console.error(e);process.exitCode=1})
