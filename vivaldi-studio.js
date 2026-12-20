@@ -1,4 +1,4 @@
-// Vivaldi Studio Windhawk Edition 0.2.0 | No network requests or remote dependencies
+// Vivaldi Studio Windhawk Edition 0.2.1 | No network requests or remote dependencies
 (()=>{
 "use strict"
 if(window!==window.top||window.__vivaldiStudio)return
@@ -92,8 +92,8 @@ function normalize(raw){
   return result
 }
 function start(){
-if(!document.querySelector("#browser #tabs-tabbar-container"))return false
-const style=document.createElement("style");style.textContent="#browser.vs-on #webview-container {\n  margin:var(--vs-inset)!important;border-radius:var(--vs-round)!important;overflow:hidden;\n}\n#browser.vs-glass :is(#tabs-tabbar-container:is(.left,.right),.UrlBar,.toolbar-mainbar) {\n  background:color-mix(in srgb,var(--colorBg,#242434) var(--vs-opacity), transparent)!important;\n  backdrop-filter:blur(var(--vs-blur)) saturate(125%);\n  box-shadow:none!important;\n}\n#browser.vs-glass #tabs-tabbar-container:is(.left,.right) #tabs-container {background:transparent!important}\n#browser.vs-on #tabs-tabbar-container:is(.left,.right) .tab {\n  border-radius:var(--vs-radius)!important;\n  transition:background-color var(--vs-speed),box-shadow var(--vs-speed)\n}\n#browser.vs-on .UrlBar-AddressField {border-radius:var(--vs-radius)!important}\n#browser.vs-buttons #header .window-buttongroup {align-items:center;gap:3px;padding-right:8px}\n#browser.vs-buttons #header .window-buttongroup button {width:20px!important;height:20px!important;min-width:20px!important;border-radius:5px}\n#browser.vs-buttons #header .window-buttongroup button svg {width:12px!important;height:12px!important}\n#browser .vs-grid {\n  display:grid!important;grid-template-columns:repeat(var(--vs-count),minmax(0,1fr))!important;\n  grid-auto-rows:var(--vs-height);gap:var(--vs-gap)!important;padding:4px!important;\n  flex:none!important;overflow-y:auto!important;overflow-x:hidden!important;\n  height:auto!important;max-height:min(var(--vs-limit),45vh)!important;\n}\n#browser .vs-grid > * {\n  position:relative!important;transform:none!important;translate:none!important;inset:auto!important;\n  min-width:0!important;width:100%!important;height:var(--vs-height)!important;margin:0!important;\n}\n#browser .vs-grid .tab {width:100%!important;inset:0!important;height:100%!important;margin:0!important}\n#browser .vs-grid .tab-header {padding:0!important;justify-content:center!important;flex:1!important}\n#browser .vs-grid .tab-header :is(.title,.close) {display:none!important}\n#browser .vs-grid .favicon,#browser .vs-grid .favicon img {\n  width:var(--vs-icon)!important;height:var(--vs-icon)!important;min-width:var(--vs-icon)!important;\n  margin:0!important;padding:0!important;flex:none!important;object-fit:contain;\n}\n#browser .vs-grid > *:hover,.vs-folders .vs-tile:hover {scale:var(--vs-scale);z-index:1}\n#browser .vs-grid > *,.vs-folders button {transition:scale var(--vs-speed),background-color var(--vs-speed)}\n.vs-folders {\n  padding:4px;display:grid;gap:var(--vs-gap);flex:0 0 auto;max-height:32vh;overflow:auto;\n  grid-template-columns:repeat(var(--vs-cols),minmax(0,1fr));width:100%;align-content:start\n}\n.vs-folders:empty {display:none}\n.vs-folders button {\n  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;\n  font:inherit;color:inherit;border:none;padding:4px;min-width:0;overflow:hidden;\n  background:color-mix(in srgb,currentColor 8%,transparent);\n  border-radius:var(--vs-radius);height:var(--vs-height)\n}\n.vs-folders span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.vs-folders .vs-tile:before {content:\"\";flex:none;width:16px;height:13px;background:var(--vs-color,currentColor);clip-path:polygon(0 0,40% 0,55% 20%,100% 20%,100% 100%,0 100%);border-radius:3px}\n.vs-folders .vs-tile:after {content:\"›\";font-size:16px}\n.vs-folders .vs-tile[aria-expanded=true]:after {rotate:90deg}\n.vs-folders section,.vs-folders button[aria-expanded=true],.vs-folders button:hover {\n  background:color-mix(in srgb,var(--vs-color,currentColor) 18%,transparent)\n}\n.vs-folders section {grid-column:1/-1;padding:4px;border-radius:var(--vs-radius);animation:vs-open var(--vs-speed) ease-out}\n.vs-folders section button {height:32px;justify-content:start;width:100%;padding-inline:10px;background:transparent}\n.vs-folders section button[aria-current=true] {background:var(--colorHighlightBg);color:var(--colorHighlightFg)}\n@keyframes vs-open {from{opacity:.2;transform:translateY(-4px)}}\n#browser.vs-zen .vs-bar {position:fixed!important;top:var(--vs-y)!important;left:var(--vs-x)!important;width:var(--vs-width)!important;z-index:15;min-width:0!important}\n#browser.vs-zen .vs-bar .UrlBar-AddressField {min-width:60px!important;flex:1}\n#browser.vs-zen .vs-bar :is(.extensions-wrapper,.UrlBar-SearchField) {display:none!important}\n.vs-space {flex:none;pointer-events:none}\n#browser.vs-compact #tabs-tabbar-container:is(.left,.right):not(:hover):not(:focus-within) {\n  width:54px!important;min-width:54px!important;overflow:hidden!important\n}\n#browser.vs-compact #tabs-tabbar-container:not(:hover):not(:focus-within) :is(.title,.vs-folders) {display:none!important}\n@media(prefers-reduced-motion:reduce){#browser.vs-on{--vs-speed:0ms!important;--vs-scale:1!important}}\n#browser.vs-clear,#browser.vs-clear #main,#browser.vs-clear #header,\n#browser.vs-clear #main > .inner {background:transparent!important}\n#browser.vs-clear #webview-container {background:var(--colorBg,#262633)!important}\n";document.head.append(style)
+if(!document.querySelector("#browser"))return false
+const style=document.createElement("style");style.textContent="#browser.vs-on #webview-container {\n  margin:var(--vs-inset)!important;border-radius:var(--vs-round)!important;overflow:hidden;\n}\n#browser.vs-glass :is(#tabs-tabbar-container:is(.left,.right),.UrlBar,.toolbar-mainbar) {\n  background:color-mix(in srgb,var(--colorBg,#242434) var(--vs-opacity), transparent)!important;\n  backdrop-filter:blur(var(--vs-blur)) saturate(125%);\n  box-shadow:none!important;\n}\n#browser.vs-glass #tabs-tabbar-container:is(.left,.right) #tabs-container {background:transparent!important}\n#browser.vs-on #tabs-tabbar-container:is(.left,.right) .tab {\n  border-radius:var(--vs-radius)!important;\n  transition:background-color var(--vs-speed),box-shadow var(--vs-speed)\n}\n#browser.vs-on .UrlBar-AddressField {border-radius:var(--vs-radius)!important}\n#browser.vs-buttons #header .window-buttongroup {align-items:center;gap:3px;padding-right:8px}\n#browser.vs-buttons #header .window-buttongroup button {width:20px!important;height:20px!important;min-width:20px!important;border-radius:5px}\n#browser.vs-buttons #header .window-buttongroup button svg {width:12px!important;height:12px!important}\n#browser .vs-grid {\n  display:grid!important;grid-template-columns:repeat(var(--vs-count),minmax(0,1fr))!important;\n  grid-auto-rows:var(--vs-height);gap:var(--vs-gap)!important;padding:4px!important;\n  flex:none!important;overflow-y:auto!important;overflow-x:hidden!important;\n  height:auto!important;max-height:min(var(--vs-limit),45vh)!important;\n}\n#browser .vs-grid > * {\n  position:relative!important;transform:none!important;translate:none!important;inset:auto!important;\n  min-width:0!important;width:100%!important;height:var(--vs-height)!important;margin:0!important;\n}\n#browser .vs-grid .tab {width:100%!important;inset:0!important;height:100%!important;margin:0!important}\n#browser .vs-grid .tab-header {padding:0!important;justify-content:center!important;flex:1!important}\n#browser .vs-grid .tab-header :is(.title,.close) {display:none!important}\n#browser .vs-grid .favicon,#browser .vs-grid .favicon img {\n  width:var(--vs-icon)!important;height:var(--vs-icon)!important;min-width:var(--vs-icon)!important;\n  margin:0!important;padding:0!important;flex:none!important;object-fit:contain;\n}\n#browser .vs-grid > *:hover,.vs-folders .vs-tile:hover {scale:var(--vs-scale);z-index:1}\n#browser .vs-grid > *,.vs-folders button {transition:scale var(--vs-speed),background-color var(--vs-speed)}\n.vs-folders {\n  padding:4px;display:grid;gap:var(--vs-gap);flex:0 0 auto;max-height:32vh;overflow:auto;\n  grid-template-columns:repeat(var(--vs-cols),minmax(0,1fr));width:100%;align-content:start\n}\n.vs-folders:empty {display:none}\n.vs-folders button {\n  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;\n  font:inherit;color:inherit;border:none;padding:4px;min-width:0;overflow:hidden;\n  background:color-mix(in srgb,currentColor 8%,transparent);\n  border-radius:var(--vs-radius);height:var(--vs-height)\n}\n.vs-folders span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.vs-folders .vs-tile:before {content:\"\";flex:none;width:16px;height:13px;background:var(--vs-color,currentColor);clip-path:polygon(0 0,40% 0,55% 20%,100% 20%,100% 100%,0 100%);border-radius:3px}\n.vs-folders .vs-tile:after {content:\"›\";font-size:16px}\n.vs-folders .vs-tile[aria-expanded=true]:after {rotate:90deg}\n.vs-folders section,.vs-folders button[aria-expanded=true],.vs-folders button:hover {\n  background:color-mix(in srgb,var(--vs-color,currentColor) 18%,transparent)\n}\n.vs-folders section {grid-column:1/-1;padding:4px;border-radius:var(--vs-radius);animation:vs-open var(--vs-speed) ease-out}\n.vs-folders section button {height:32px;justify-content:start;width:100%;padding-inline:10px;background:transparent}\n.vs-folders section button[aria-current=true] {background:var(--colorHighlightBg);color:var(--colorHighlightFg)}\n@keyframes vs-open {from{opacity:.2;transform:translateY(-4px)}}\n#browser.vs-zen .vs-bar {position:fixed!important;top:var(--vs-y)!important;left:var(--vs-x)!important;width:var(--vs-width)!important;z-index:15;min-width:0!important}\n#browser.vs-zen .vs-bar .UrlBar-AddressField {min-width:60px!important;flex:1}\n#browser.vs-zen .vs-bar :is(.extensions-wrapper,.UrlBar-SearchField) {display:none!important}\n.vs-space {flex:none;pointer-events:none}\n#browser.vs-compact #tabs-tabbar-container:is(.left,.right):not(:hover):not(:focus-within) {\n  width:54px!important;min-width:54px!important;overflow:hidden!important\n}\n#browser.vs-compact #tabs-tabbar-container:not(:hover):not(:focus-within) :is(.title,.vs-folders) {display:none!important}\n@media(prefers-reduced-motion:reduce){#browser.vs-on{--vs-speed:0ms!important;--vs-scale:1!important}}\n#browser.vs-clear,#browser.vs-clear #main,#browser.vs-clear #header,\n#browser.vs-clear #main > .inner {background:transparent!important}\n#browser.vs-clear #webview-container {background:var(--colorBg,#262633)!important}\n\n.vs-launcher{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center;padding:0 8px;margin:0 4px;height:26px;cursor:pointer;border:1px solid #a69be050;background:#7661be29;color:inherit;border-radius:8px;font:600 12px \"Segoe UI\",sans-serif;-webkit-app-region:no-drag}\n.vs-launcher:hover{background:#9076ff55}\nbody>.vs-launcher{position:fixed;right:10px;bottom:10px;z-index:2147483647;background:#373056;color:white}\n";document.head.append(style)
 const key='vivaldi-studio.v1'
 function read(){
   try{return normalize(JSON.parse(localStorage.getItem(key)))}catch{return {...defaults}}
@@ -110,10 +110,10 @@ function el(tag,cls,label,doc=document){
   if(label!=null)e.textContent=label
   return e
 }
-function showSettings(){
+function showSettings(detach=false){
   if(panel?.isConnected&&!panel.ownerDocument.defaultView?.closed){panel.ownerDocument.defaultView.focus();return}
   let win
-  try{win=window.open('about:blank','_blank','popup,width=490,height=720')}catch{}
+  if(detach)try{win=window.open('about:blank','_blank','popup,width=490,height=720')}catch{}
   try{if(!win?.document?.body)win=null}catch{win=null}
   const doc=win?.document||document
   if(win)doc.title='Vivaldi Studio'
@@ -123,10 +123,11 @@ function showSettings(){
   const root=host.attachShadow({mode:'open'})
   if(win)doc.body.style.cssText='margin:0;background:#171823'
   else{
-    panel.style.cssText='padding:0;border:0;border-radius:18px;max-height:85vh;width:min(460px,95vw);background:#171823'
+    panel.style.cssText='padding:0;border:0;border-radius:18px;max-height:85vh;overflow:auto;position:fixed;inset:0;margin:auto;max-width:95vw;width:min(460px,95vw);background:#171823'
+    panel.setAttribute("aria-label","Vivaldi Studio")
     panel.showModal()
     const d=panel
-    d.onclose=()=>d.remove()
+    d.onclose=()=>{d.remove();if(panel===d)panel=null}
   }
   function draw(){
     root.replaceChildren()
@@ -143,7 +144,12 @@ function showSettings(){
       footer{margin-top:20px}button:last-child{background:#beafff;color:#231a39}
     `)
     const body=add(root,'main')
-    add(body,'h1','Vivaldi Studio')
+    add(body,'h1','Vivaldi Studio · 0.2.1')
+    if(!win)add(body,'button','Open in separate window').onclick=()=>{
+      const current=panel
+      current.close();current.remove();panel=null
+      showSettings(true)
+    }
     add(body,'p','Browser changes apply immediately. Save Windows settings separately. Ctrl + Alt + Shift + V opens Studio. Use Classic to restore the top toolbar.')
     for(const [name,items] of Object.entries(schema)){
       add(body,'h2',name)
@@ -203,7 +209,8 @@ function showSettings(){
     add(foot,'button','Done').onclick=()=>win?win.close():panel.close()
   }
   draw()
-  if(win)win.addEventListener('pagehide',()=>{panel=null},{once:true})
+  const opened=panel
+  if(win)win.addEventListener('pagehide',()=>{if(panel===opened)panel=null},{once:true})
 }
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.altKey&&e.shiftKey&&e.code==='KeyV'&&!e.repeat){
@@ -213,6 +220,20 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('storage',e=>{if(e.key===key){cfg=read();apply()}})
 const browser=document.querySelector('#browser')
 const qs=s=>browser.querySelector(s)
+// Keep the settings entry independent of tab strip and toolbar mounting.
+const launcher=el('button','vs-launcher','Studio')
+launcher.type='button'
+launcher.title='Vivaldi Studio (Ctrl + Alt + Shift + V)'
+launcher.setAttribute('aria-label','Open Vivaldi Studio')
+launcher.onclick=()=>showSettings()
+function mountLauncher(){
+  const target=browser.querySelector('.UrlBar-AddressField')?.closest('.UrlBar,.toolbar-mainbar')
+  const parent=target||document.body
+  if(launcher.parentNode!==parent)parent.append(launcher)
+}
+mountLauncher()
+new MutationObserver(()=>{if(!launcher.isConnected||launcher.parentNode===document.body)mountLauncher()})
+  .observe(browser,{childList:true,subtree:true})
 const strip=el('div','vs-folders'),space=el('div','vs-space')
 let side,bar,pin,groups=[],expanded=null,signature='',frame=0,revision=0
 function render(cols){
@@ -328,5 +349,5 @@ window.addEventListener('focus',queue)
 apply()
 return true
 }
-if(!start()){const wait=new MutationObserver(()=>{if(start())wait.disconnect()});wait.observe(document,{subtree:true,childList:true});setTimeout(()=>wait.disconnect(),90000)}
+if(!start()){const wait=new MutationObserver(()=>{if(start())wait.disconnect()});wait.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:["id"]})}
 })()
