@@ -1,6 +1,7 @@
-# Vivaldi Studio preview. Run from an extracted copy, with Vivaldi closed.
+# Vivaldi Studio Windhawk Edition. Run from an extracted copy, with Vivaldi closed.
 [CmdletBinding()]
-param([string]$Application,[switch]$Uninstall)
+param([string]$Application,[switch]$Uninstall,[switch]$Launch)
+if ($Uninstall -and $Launch) { throw 'Choose either -Launch or -Uninstall.' }
 $ErrorActionPreference = 'Stop'
 if (Get-Process -Name vivaldi -ErrorAction SilentlyContinue) {
     throw 'Exit Vivaldi completely, including background windows, then try again.'
@@ -21,7 +22,20 @@ $tag = '<script src="vivaldi-studio.js"></script>'
 $utf = [Text.UTF8Encoding]::new($false,$true)
 $page = [IO.File]::ReadAllText($html,$utf)
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-$marker = '// Vivaldi Studio preview'
+$marker = '// Vivaldi Studio '
+if (!$Uninstall) {
+    $prefs = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Vivaldi Studio'
+    $null = [IO.Directory]::CreateDirectory($prefs)
+    $prefFile = Join-Path $prefs 'backdrop.txt'
+    if (!(Test-Path -LiteralPath $prefFile)) {
+        $stream = [IO.File]::Open($prefFile,[IO.FileMode]::CreateNew)
+        try {
+            $bytes = $utf.GetBytes('VS1:1:0')
+            $stream.Write($bytes,0,$bytes.Length)
+        } finally { $stream.Dispose() }
+    }
+    Write-Host "Studio backdrop preferences: $prefFile"
+}
 if ((Test-Path -LiteralPath $file) -and !([IO.File]::ReadAllText($file,$utf).StartsWith($marker))) {
     throw 'A different file already uses this name. No changes made.'
 }
@@ -38,12 +52,15 @@ if ($Uninstall) {
         $new = $page.Replace('</body>',"$tag</body>")
     }
 }
-if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination "$file.$stamp.bak" }
-if (!$Uninstall) { Copy-Item -LiteralPath $source -Destination $file -Force }
+$existing = Test-Path -LiteralPath $file
+$copy = !$Uninstall -and (!$existing -or (Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $source).Hash)
+if ($existing -and ($copy -or $Uninstall)) { Copy-Item -LiteralPath $file -Destination "$file.$stamp.bak" }
+if ($copy) { Copy-Item -LiteralPath $source -Destination $file -Force }
 if ($page -cne $new) {
     $temp = "$html.studio-$stamp.tmp"
     [IO.File]::WriteAllText($temp,$new,$utf)
     [IO.File]::Replace($temp,$html,"$html.studio-$stamp.original")
 }
 if ($Uninstall -and (Test-Path -LiteralPath $file)) { Remove-Item -LiteralPath $file }
-Write-Host "Completed for Vivaldi $version. Start Vivaldi again."
+Write-Host "Completed for Vivaldi $version."
+if ($Launch) { Start-Process -FilePath $exe.FullName }
