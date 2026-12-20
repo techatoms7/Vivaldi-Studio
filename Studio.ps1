@@ -1,9 +1,15 @@
 # Vivaldi Studio Windhawk Edition. Run from an extracted copy, with Vivaldi closed.
 [CmdletBinding()]
-param([string]$Application,[switch]$Uninstall,[switch]$Launch)
+param([string]$Application,[switch]$Uninstall,[switch]$Launch,[switch]$Check)
 if ($Uninstall -and $Launch) { throw 'Choose either -Launch or -Uninstall.' }
 $ErrorActionPreference = 'Stop'
-if (Get-Process -Name vivaldi -ErrorAction SilentlyContinue) {
+$running = Get-Process -Name vivaldi -ErrorAction SilentlyContinue
+if ($Check -and ($Launch -or $Uninstall)) {throw 'Run -Check separately.'}
+if ($Check -and !$Application -and $running) {
+    $paths = @($running | ForEach-Object { if ($_.Path) {Split-Path -Parent $_.Path} } | Sort-Object -Unique)
+    if ($paths.Count -eq 1) { $Application = $paths[0] }
+}
+if (!$Check -and $running) {
     throw 'Exit Vivaldi completely, including background windows, then try again.'
 }
 if (!$Application) {
@@ -21,6 +27,17 @@ $file = Join-Path $dir 'vivaldi-studio.js'
 $tag = '<script src="vivaldi-studio.js"></script>'
 $utf = [Text.UTF8Encoding]::new($false,$true)
 $page = [IO.File]::ReadAllText($html,$utf)
+if ($Check) {
+    $source = Join-Path $PSScriptRoot 'vivaldi-studio.js'
+    $present = Test-Path -LiteralPath $file
+    $matchesZip = $present -and (Test-Path -LiteralPath $source) -and ((Get-FileHash -LiteralPath $file).Hash -eq (Get-FileHash -LiteralPath $source).Hash)
+    $tags = [regex]::Matches($page,[regex]::Escape($tag)).Count
+    Write-Host "Vivaldi $version at $Application"
+    Write-Host "Studio script present: $present | Matches download: $matchesZip | Script tags: $tags"
+    if ($tags -ne 1 -or !$matchesZip) { Write-Warning 'Close Vivaldi and rerun Studio.ps1 -Launch for this installation.' }
+    else { Write-Host 'Files match. This check cannot confirm browser execution.' }
+    return
+}
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $marker = '// Vivaldi Studio '
 if (!$Uninstall) {
