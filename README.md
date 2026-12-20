@@ -1,43 +1,44 @@
-# Vivaldi Studio · 0.1 preview
+# Vivaldi Studio · Windhawk Edition 0.2
 
-A local UI mod for Vivaldi on Windows. Start with **Classic** and a vertical tab bar. Press **Ctrl + Alt + Shift + V** in the browser window to open Studio. Changes apply immediately. If Vivaldi blocks a separate popup, Studio uses an in-window dialog. No background service, external downloads or telemetry.
+[Download the Windows preview](https://github.com/techatoms7/Vivaldi-Studio/archive/refs/heads/windhawk-edition.zip) · [Windhawk source](vivaldi-studio.wh.cpp) · [Browser companion](vivaldi-studio.js)
 
-**Preview status** · Tested with JavaScript logic checks and a simulated browser UI. The Windows installer, real Vivaldi selectors, drag targets, popups and third-party mod compatibility still need live testing. Try a separate standalone Vivaldi installation first. A separate profile under the same installation shares the modified UI.
+Two independently removable components. Windhawk requests a Windows material for eligible Vivaldi windows. The companion styles the browser UI and adds a settings popup, with an in-window dialog fallback. It uses the original preview's preferences. No listening port, scheduled task or remote script.
 
-## Installation
+**Start with Classic, a vertical sidebar and a standalone Vivaldi installation.** This preview has not been verified inside a live Vivaldi or Windhawk session. Profiles sharing one installation share the modified UI files. The native mod can apply to all Vivaldi installations targeted by Windhawk.
 
-1. [Download the preview ZIP](https://github.com/techatoms7/Vivaldi-Studio/archive/refs/heads/studio-preview.zip) and extract it. Review the script before installing. It runs inside Vivaldi's privileged interface.
-2. In Vivaldi, choose a left or right tab bar and turn off **Settings → Tabs → Tab Features → Pinned Tabs → Show Pinned Tabs at Full Width**. Set a theme background and enable its display behind the tab bar. Create a named stack with at least two tabs to try folders.
-3. Exit all Vivaldi processes. Open PowerShell in the extracted folder containing Studio.ps1 and run
+## 1 · Install the browser companion
 
-   ```powershell
-   .\Studio.ps1
-   ```
+1. Extract the ZIP. Review the script before installing. It runs inside Vivaldi's privileged interface. In Vivaldi, choose a left or right tab bar, turn off **Show Pinned Tabs at Full Width**, and create a named stack containing at least two tabs.
+2. Exit Vivaldi completely. In PowerShell in the extracted folder run `.\Studio.ps1`. To select a specific installation use `.\Studio.ps1 -Application 'D:\Browsers\Vivaldi\Application'`, pointing at the directory containing vivaldi.exe.
+3. The installer backs up changed window.html, adds one script tag in the version's resources\vivaldi directory, and copies the companion there. It also initializes **Documents → Vivaldi Studio → backdrop.txt**. Keep the extracted folder for removal and future upgrades.
 
-   For a standalone copy use the exact folder containing vivaldi.exe, for example
+**After browser updates** use `.\Studio.ps1 -Launch` with Vivaldi closed to check the detected version, repair the script if needed and launch the browser. Include the same -Application path for a standalone install. The normal Vivaldi shortcut does not perform this step. If PowerShell is unavailable, see the manual fallback below.
 
-   ```powershell
-   .\Studio.ps1 -Application 'D:\Browsers\Vivaldi\Application'
-   ```
+## 2 · Install the Windhawk component
 
-4. Restart Vivaldi and press **Ctrl + Alt + Shift + V**. The status line at the bottom reports sidebar, pins and detected stack shortcuts. If your existing CSS already changes pinned positioning or toolbar geometry, test with those rules disabled before combining them.
+1. Use Windows 11 22H2 or later with Windows transparency enabled. Disable the older Vivaldi Acrylic Titlebar mod and other mods that change the same DWM material.
+2. In Windhawk choose **Create a new mod**, replace the template with the full contents of **vivaldi-studio.wh.cpp**, then compile and enable it. If you installed Studio after enabling the mod, reload the mod.
+3. Start Vivaldi. For the first native test turn on **Use Native Window** in Appearance and restart. Look at the title bar over another window. Windows handles native caption buttons in this mode.
+4. Press **Ctrl + Alt + Shift + V**. Choose a Windows backdrop and click **Save Windows backdrop**. Select the installer's existing **backdrop.txt** on the first save. The mod watches this folder and applies valid changes without polling. A saved file does not confirm the visible result.
+5. To try Vivaldi's own frame, turn off Use Native Window, restart and enable **Try custom frame**. Save the Windows backdrop again. Test **Clear theme backing** with a low theme tint. Revert this switch if the frame becomes solid black or white. The Windows material can remain hidden behind Chromium; theme blur is the reliable visual fallback. Webpage opacity is left alone.
 
-The installer copies vivaldi-studio.js alongside the current version's resources\vivaldi\window.html and adds one script tag before the closing body tag. It backs up changed HTML beside the original. Existing profile CSS, Windhawk settings and Zen files are left alone. Browser updates can replace window.html. Check compatibility and rerun the installer after an update.
+**Windows controls** apply across browser windows. Browser sliders preview immediately. For Windows changes, including reset, click Save separately. Select Original and save to release the backdrop. If the picker is unavailable, turn off **Read Studio backdrop preferences** in Windhawk and use Windhawk's own material and frame settings. The file overrides those settings while reading is enabled. The initial file selects Acrylic on native frames. It contains only seven ASCII characters, e.g. `VS1:1:0`. Material values 0–3 select Original, Acrylic, Mica and Mica Alt. The last digit enables custom frames when 1. No tab data is stored there.
 
-**Manual installation** · With Vivaldi closed, back up the version's window.html, copy vivaldi-studio.js into that directory, and put `<script src="vivaldi-studio.js"></script>` once before `</body>`. Use this method if local PowerShell policy blocks scripts.
-
-## Controls
+## Browser controls
 
 - **Classic** keeps the toolbar across the top. **Zen** experimentally positions the address toolbar over the sidebar and hides its separate search and extensions containers. Widen the sidebar if buttons don't fit. **Compact** narrows the sidebar to 54 px until hover or keyboard focus.
 - **Essentials** styles native pinned tabs. Set 0 for automatic wrapping or 1–12 for a visible row target. For eight pins, two rows can fit four per row if space permits. Narrow windows scroll instead of shrinking icons further. The 45% window-height limit keeps regular tabs accessible.
 - **Stack folders** mirrors recognized stacks in the active workspace. Click a tile to show its tabs below the complete row. Click a title to activate the tab. A single stack spans the width. Use native stacks for dragging, renaming and closing. Names fall back to the first tab title. No extra tab records are stored. The grid relies on Vivaldi exposing group metadata through the browser UI. Missing metadata means missing shortcuts.
-- **Glass** blends the browser theme behind the toolbar and sidebar. Opaque parent layers can reduce the effect. No Windows desktop Acrylic or Windhawk integration is bundled.
-- **Reset defaults** restores the Studio preset. **Enable Studio** switches its changes off without removing the keyboard shortcut. Preferences use browser UI local storage.
+- **Glass** adjusts theme tint and blur. Give the browser a theme background to see the difference. **Compact window buttons** targets Vivaldi's own header.
+- **Enable Studio** toggles the browser changes. Save while disabled to also restore native material. The keyboard shortcut remains available.
+- **Compatibility** · Existing CSS and Windhawk mods are not rewritten. Modern Menu and Tab Supercharge are separate and untested here. Disable overlapping grid or toolbar rules temporarily if you see duplicate spacing or missed clicks.
 
-## Recovery
+## Manual fallback and removal
 
-Close Vivaldi and run `.\Studio.ps1 -Uninstall` with the same optional -Application path. This removes the exact Studio tag and matching script. If necessary, remove that tag manually or restore the matching same-version window.html.studio-*.original backup after checking for later customizations. Never restore an older version's HTML to a newer browser.
+With Vivaldi closed, back up window.html, copy vivaldi-studio.js into the same directory and insert `<script src="vivaldi-studio.js"></script>` once before `</body>`. Use Windhawk's own settings if the preference file is absent.
 
-## Verification
+Disable the Windhawk mod to restore captured backdrops. With Vivaldi closed run `.\Studio.ps1 -Uninstall` with the same optional -Application argument. This preserves preferences. For manual recovery remove only the Studio tag and script or restore a matching same-version .original backup after checking for later changes. Do not copy older UI HTML into a new version.
 
-Run `node test.cjs` for layout, grouping and preference checks. For live testing check startup, tab drag and drop, stack switching, workspace isolation, address suggestions, maximizing, fullscreen, switching presets and uninstall. If any geometry breaks, turn off the matching section or switch back to Classic.
+## Checks
+
+Run `node test.cjs` for grid, stack, validation and file bridge tests. Windows CI uses host stubs to compile and link the C++ against Windows SDK libraries. Live checks still needed include Windhawk compilation, frame appearance, settings popup, stack drag targets, workspace isolation, fullscreen and restart.
